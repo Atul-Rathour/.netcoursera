@@ -1,0 +1,85 @@
+@UserManagementAPI_HostAddress = http://localhost:5290
+@token = dev-bearer-token-demo
+
+### API without token (expect 401 JSON { "error": "Unauthorized." })
+GET {{UserManagementAPI_HostAddress}}/api/users
+Accept: application/json
+
+### API with invalid token (expect 401)
+GET {{UserManagementAPI_HostAddress}}/api/users
+Accept: application/json
+Authorization: Bearer wrong-token
+
+### List all users (valid bearer — token from appsettings.Development.json Security:ValidBearerTokens)
+GET {{UserManagementAPI_HostAddress}}/api/users
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### List users (paged — max pageSize 100)
+GET {{UserManagementAPI_HostAddress}}/api/users?page=1&pageSize=10
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Invalid pagination (expect 400 from controller ProblemDetails)
+GET {{UserManagementAPI_HostAddress}}/api/users?page=0&pageSize=10
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Duplicate email on create (expect 409 JSON { "error": "..." } from exception middleware)
+POST {{UserManagementAPI_HostAddress}}/api/users
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "fullName": "Another Person",
+  "email": "sample@techhive.internal",
+  "department": "IT",
+  "jobTitle": "Contractor"
+}
+
+### Invalid body — whitespace-only name (expect 400 validation)
+POST {{UserManagementAPI_HostAddress}}/api/users
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "fullName": "   ",
+  "email": "unique@techhive.internal",
+  "department": "IT",
+  "jobTitle": "Tester"
+}
+
+### Get user by id (seed user)
+GET {{UserManagementAPI_HostAddress}}/api/users/1
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Create user
+POST {{UserManagementAPI_HostAddress}}/api/users
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "fullName": "Alex Rivera",
+  "email": "alex.rivera@techhive.internal",
+  "department": "HR",
+  "jobTitle": "People Operations Lead"
+}
+
+### Update user (replace id with an existing id)
+PUT {{UserManagementAPI_HostAddress}}/api/users/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "fullName": "Sample Employee",
+  "email": "sample.updated@techhive.internal",
+  "department": "IT",
+  "jobTitle": "Senior Support Specialist"
+}
+
+### Delete user (replace id)
+DELETE {{UserManagementAPI_HostAddress}}/api/users/2
+Authorization: Bearer {{token}}
+
+###
